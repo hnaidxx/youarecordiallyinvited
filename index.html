@@ -2466,7 +2466,7 @@ async function enterSQ(i){if(opening||(cards[i]&&cards[i].gone))return;opening=t
   chosen=i;chooseT=0;chooseAt=performance.now();active=i;document.body.style.cursor='default';hint.style.opacity=0;
   await wait(900);
   fade.style.transition='opacity .45s ease-in';fade.style.opacity=1;await wait(480);
-  const f=document.createElement('iframe');f.id='sq';f.src='snow-queen.html?name='+encodeURIComponent((typeof name==='string'&&name.trim())||'');f.allow='autoplay';
+  const f=document.createElement('iframe');f.id='sq';f.src='snowqueen.html?name='+encodeURIComponent((typeof name==='string'&&name.trim())||'');f.allow='autoplay';
   f.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;border:0;z-index:60;background:#0b0d10;opacity:0;transition:opacity 1.2s';
   document.body.appendChild(f);mode='oz';
   f.addEventListener('load',async()=>{try{f.contentWindow.focus()}catch(e){}await wait(150);f.style.opacity=1;fade.style.transition='none';fade.style.opacity=0},{once:true})}
