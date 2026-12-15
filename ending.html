@@ -201,7 +201,7 @@ body{overflow-x:hidden;-webkit-font-smoothing:antialiased}
       <h3 class="rv">현실과 환상의 경계</h3><div class="ensub rv">The Threshold</div>
       <p class="rv">동화는 원래 책 속에 있었습니다.</p>
       <p class="rv">종이 위에 인쇄된 이야기는 손으로 넘길 수 있는 현실의 물건이면서,<br>펼치는 순간 다른 세계로 들어가는 입구입니다.</p>
-      <p class="rv">그래서 이 경계는 종이로 만들었습니다.<br>팝업북처럼 일어서는 장면들.</p>
+      <p class="rv">그래서 이 경계는 종이로 만들었습니다.</p>
     </div>
   </section>
   <section class="st multi">
@@ -421,8 +421,12 @@ requestAnimationFrame(frame);
   const drawName=()=>{const c=cv.getContext('2d');c.clearRect(0,0,1024,939);if(!nm)return;let f=130;c.fillStyle='#0b0b0b';c.textAlign='center';do{c.font=f+'px Ballet, cursive';f-=4}while(c.measureText(nm).width>384&&f>30);c.fillText(nm,500.5,519.9)};
   drawName();try{document.fonts.load('130px Ballet').then(drawName);document.fonts.ready.then(drawName)}catch(e){}
   let done=false;
+  /* while it plays the page holds still on the letter, so a fast scroll can't skip it */
+  let hold=null;const centerY=()=>{const b=lw.getBoundingClientRect();return scrollY+b.top+b.height/2-innerHeight/2};
+  const keep=()=>{if(hold!=null&&Math.abs(scrollY-hold)>2)scrollTo(0,hold)};addEventListener('scroll',keep,{passive:true});
   const run=async()=>{done=true;const w=ms=>new Promise(r=>setTimeout(r,ms));
-    await w(1600);try{glitchSnd()}catch(e){}
+    hold=centerY();scrollTo(0,hold);
+    await w(1100);try{glitchSnd()}catch(e){}
     const t0=performance.now(),D=2300;
     await new Promise(res=>{const tick=()=>{const k=(performance.now()-t0)/D;
       if(k>=1){lw.style.transform='';lw.style.filter='';la.style.opacity=0;lb.style.opacity=1;cv.style.transform='';res();return}
@@ -431,8 +435,10 @@ requestAnimationFrame(frame);
       lw.style.filter=Math.random()<.45?`contrast(${1.2+Math.random()*.9}) brightness(${.8+Math.random()*.5}) hue-rotate(${(Math.random()-.5)*50}deg) drop-shadow(${j()}px 0 0 rgba(255,0,60,.5)) drop-shadow(${-j()}px 0 0 rgba(0,210,255,.45))`:'drop-shadow(0 18px 40px rgba(0,0,0,.55))';
       const showB=Math.random()<.15+k*.75;la.style.opacity=showB?0:1;lb.style.opacity=showB?1:0;
       cv.style.transform=`translateX(${j()*1.5}px)`;
-      setTimeout(tick,40+Math.random()*55)};tick()})};
-  new IntersectionObserver((es,o)=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.55&&!done){o.disconnect();run()}})},{threshold:[.55,.7]}).observe(lw)})();
+      setTimeout(tick,40+Math.random()*55)};tick()});
+    await w(1500);hold=null};
+  /* starts as soon as the letter reaches the middle of the screen — or has already been scrolled past */
+  const chk=()=>{if(done)return;const b=lw.getBoundingClientRect();if(b.top+b.height/2<innerHeight*.62)run()};addEventListener('scroll',chk,{passive:true});chk()})();
 </script>
 </body>
 </html>
